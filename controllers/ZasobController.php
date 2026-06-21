@@ -67,12 +67,34 @@ class ZasobController {
 
         switch ($akcja) {
             case 'dodaj':
-                $this->zasobModel->dodaj($_POST['nazwa'], $_POST['opis'], $_POST['cena'], $wybraneUdogodnienia);
-                $_SESSION['flash_sukces'] = "Pomyślnie dodano nowy pokój wraz z udogodnieniami.";
-                break;
             case 'edytuj':
-                $this->zasobModel->edytuj($id, $_POST['nazwa'], $_POST['opis'], $_POST['cena'], $wybraneUdogodnienia);
-                $_SESSION['flash_sukces'] = "Zaktualizowano dane pokoju i udogodnienia.";
+                $nazwa = trim($_POST['nazwa'] ?? '');
+                $opis = trim($_POST['opis'] ?? '');
+                $cena = $_POST['cena'] ?? 0;
+
+                // Walidacja po stronie serwera
+                $bledy = [];
+                if (empty($nazwa) || strlen($nazwa) < 3) {
+                    $bledy[] = "Nazwa pokoju musi mieć co najmniej 3 znaki.";
+                }
+                if (empty($opis) || strlen($opis) < 10) {
+                    $bledy[] = "Opis pokoju jest zbyt krótki (minimum 10 znaków).";
+                }
+                if (!is_numeric($cena) || $cena <= 0) {
+                    $bledy[] = "Cena musi być poprawną liczbą większą od zera.";
+                }
+
+                if (count($bledy) > 0) {
+                    $_SESSION['flash_blad'] = implode("<br>", $bledy);
+                } else {
+                    if ($akcja === 'dodaj') {
+                        $this->zasobModel->dodaj($nazwa, $opis, $cena, $wybraneUdogodnienia);
+                        $_SESSION['flash_sukces'] = "Pomyślnie dodano nowy pokój wraz z udogodnieniami.";
+                    } else {
+                        $this->zasobModel->edytuj($id, $nazwa, $opis, $cena, $wybraneUdogodnienia);
+                        $_SESSION['flash_sukces'] = "Zaktualizowano dane pokoju i udogodnienia.";
+                    }
+                }
                 break;
             case 'usun':
                 $this->zasobModel->usun($id);
